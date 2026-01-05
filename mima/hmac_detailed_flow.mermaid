@@ -1,0 +1,26 @@
+graph TD
+    A["开始: HMAC算法输入<br/>密钥K, 消息M"] --> B["处理密钥K<br/>如果|K| > 块大小b字节<br/>则K = Hash[K]<br/>如果|K| < 块大小b字节<br/>则用0填充至b字节"]
+    B --> C["生成内部密钥填充<br/>K ⊕ ipad<br/>ipad = 0x36重复b次"]
+    C --> D["连接内部密钥和消息<br/>[K ⊕ ipad] CONCAT M"]
+    D --> E["第一次哈希运算<br/>Hash[[K ⊕ ipad] CONCAT M]"]
+    E --> F["生成外部密钥填充<br/>K ⊕ opad<br/>opad = 0x5C重复b次"]
+    F --> G["连接外部密钥和第一次哈希结果<br/>[K ⊕ opad] CONCAT Hash[[K ⊕ ipad] CONCAT M]"]
+    G --> H["第二次哈希运算<br/>Hash[[K ⊕ opad] CONCAT Hash[[K ⊕ ipad] CONCAT M]]"]
+    H --> I["输出HMAC值<br/>最终认证码"]
+    
+    I --> J["--- HMAC验证过程 ---"]
+    J --> K["接收方收到消息M'和HMAC值"]
+    K --> L["使用相同密钥K和消息M'<br/>重新计算HMAC'"]
+    L --> M["比较HMAC与HMAC'<br/>HMAC ?= HMAC'"]
+    M --> N{"匹配?"
+    N -->|是| O["验证通过<br/>消息完整且来自可信源"]
+    N -->|否| P["验证失败<br/>消息可能被篡改"]
+    
+    Q["安全特性"] --> R["抗长度扩展攻击<br/>双层哈希结构"]
+    R --> S["密钥混淆<br/>ipad/opad确保内部状态不可预测"]
+    S --> T["基于任意安全哈希函数<br/>如SHA-256, SHA-3等"]
+    
+    style A fill:#e1f5fe
+    style I fill:#e8f5e8
+    style O fill:#f1f8e9
+    style P fill:#ffebee

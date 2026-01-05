@@ -1,0 +1,29 @@
+graph TD
+    A["开始: AES加密输入<br/>明文[128位] + 密钥"] --> B["初始轮密钥加<br/>State = PlainText ⊕ RoundKey[0]"]
+    B --> C["轮函数开始<br/>循环Nr轮 [Nr=10/12/14]"]
+    C --> D["字节替换 [SubBytes]<br/>使用S-Box进行非线性替换"]
+    D --> E["行移位 [ShiftRows]<br/>第0行不变, 第1行左移1字节<br/>第2行左移2字节, 第3行左移3字节"]
+    E --> F["列混合 [MixColumns]<br/>除最后一轮外<br/>GF[2^8]域上的矩阵乘法"]
+    F --> G["轮密钥加 [AddRoundKey]<br/>与对应轮密钥异或"]
+    G --> H{是否最后一轮?}
+    H -->|否| I[下一轮]
+    I --> D
+    H -->|是| J["最终轮函数<br/>不执行MixColumns"]
+    J --> K["字节替换 [SubBytes]"]
+    K --> L["行移位 [ShiftRows]"]
+    L --> M["最终轮密钥加<br/>与RoundKey[Nr]异或"]
+    M --> N["输出加密结果<br/>128位密文"]
+    
+    O["密钥扩展流程"] --> P["初始密钥复制到W[0..3]"]
+    P --> Q["生成轮密钥<br/>i=4 to Nb*[Nr+1]-1"]
+    Q --> R{"i mod 4 = 0?"
+    R -->|是| S["Temp = W[i-1]<br/>SubWord[RotWord[Temp]] ⊕ RC[i/4]<br/>W[i] = W[i-4] ⊕ Temp"]
+    R -->|否| T["W[i] = W[i-4] ⊕ W[i-1]"]
+    T --> U{处理完成?}
+    U -->|否| Q
+    U -->|是| V["轮密钥生成完成"]
+    
+    style A fill:#e1f5fe
+    style N fill:#e8f5e8
+    style O fill:#fff3e0
+    style V fill:#f3e5f5

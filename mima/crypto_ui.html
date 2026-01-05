@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>混合加解密系统</title>
+    <link rel="stylesheet" href="crypto_ui.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔐 混合加解密系统</h1>
+            <p>集成AES、RSA、ECC、HMAC等多种密码学算法的安全系统</p>
+        </header>
+        
+        <nav class="tabs">
+            <button class="tab-button active" data-tab="hybrid">混合加密</button>
+            <button class="tab-button" data-tab="aes">AES加密</button>
+            <button class="tab-button" data-tab="rsa">RSA加密</button>
+            <button class="tab-button" data-tab="hmac">HMAC认证</button>
+            <button class="tab-button" data-tab="config">安全配置</button>
+        </nav>
+        
+        <main class="main-content">
+            <!-- 混合加密标签页 -->
+            <section class="tab-content active" id="hybrid-tab">
+                <div class="input-group">
+                    <label for="hybrid-text">输入文本:</label>
+                    <textarea id="hybrid-text" placeholder="请输入要加密的文本..."></textarea>
+                </div>
+                
+                <div class="button-group">
+                    <button class="encrypt-btn" id="hybrid-encrypt-btn">混合加密</button>
+                    <button class="decrypt-btn" id="hybrid-decrypt-btn">混合解密</button>
+                </div>
+                
+                <div class="result-group">
+                    <label>加密结果:</label>
+                    <div class="result-container">
+                        <div class="result-item">
+                            <label>加密密钥:</label>
+                            <textarea id="hybrid-encrypted-key" readonly></textarea>
+                        </div>
+                        <div class="result-item">
+                            <label>密文:</label>
+                            <textarea id="hybrid-ciphertext" readonly></textarea>
+                        </div>
+                        <div class="result-item">
+                            <label>HMAC:</label>
+                            <textarea id="hybrid-hmac" readonly></textarea>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="hybrid-encrypted-key-input">输入加密密钥 (解密时使用):</label>
+                    <textarea id="hybrid-encrypted-key-input" placeholder="粘贴加密密钥..."></textarea>
+                </div>
+                
+                <div class="input-group">
+                    <label for="hybrid-ciphertext-input">输入密文 (解密时使用):</label>
+                    <textarea id="hybrid-ciphertext-input" placeholder="粘贴密文..."></textarea>
+                </div>
+                
+                <div class="input-group">
+                    <label for="hybrid-hmac-input">输入HMAC (解密时使用):</label>
+                    <textarea id="hybrid-hmac-input" placeholder="粘贴HMAC..."></textarea>
+                </div>
+                
+                <div class="result-group">
+                    <label>解密结果:</label>
+                    <textarea id="hybrid-decrypted" readonly></textarea>
+                </div>
+            </section>
+            
+            <!-- AES加密标签页 -->
+            <section class="tab-content" id="aes-tab">
+                <div class="input-group">
+                    <label for="aes-text">输入文本:</label>
+                    <textarea id="aes-text" placeholder="请输入要加密的文本..."></textarea>
+                </div>
+                
+                <div class="input-group">
+                    <label for="aes-key">AES密钥 (可选，留空则自动生成):</label>
+                    <input type="text" id="aes-key" placeholder="输入Base64编码的AES密钥">
+                </div>
+                
+                <div class="button-group">
+                    <button class="encrypt-btn" id="aes-encrypt-btn">AES加密</button>
+                    <button class="decrypt-btn" id="aes-decrypt-btn">AES解密</button>
+                </div>
+                
+                <div class="result-group">
+                    <label>加密结果:</label>
+                    <div class="result-container">
+                        <div class="result-item">
+                            <label>密文:</label>
+                            <textarea id="aes-ciphertext" readonly></textarea>
+                        </div>
+                        <div class="result-item">
+                            <label>密钥:</label>
+                            <textarea id="aes-key-result" readonly></textarea>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="result-group">
+                    <label>解密结果:</label>
+                    <textarea id="aes-decrypted" readonly></textarea>
+                </div>
+            </section>
+            
+            <!-- RSA加密标签页 -->
+            <section class="tab-content" id="rsa-tab">
+                <div class="input-group">
+                    <label for="rsa-text">输入文本:</label>
+                    <textarea id="rsa-text" placeholder="请输入要加密的文本..."></textarea>
+                    <small>注意：RSA仅支持较短文本（约190字节以内）</small>
+                </div>
+                
+                <div class="button-group">
+                    <button class="encrypt-btn" id="rsa-encrypt-btn">RSA加密</button>
+                    <button class="decrypt-btn" id="rsa-decrypt-btn">RSA解密</button>
+                </div>
+                
+                <div class="result-group">
+                    <label>加密结果:</label>
+                    <div class="result-item">
+                        <label>密文:</label>
+                        <textarea id="rsa-ciphertext" readonly></textarea>
+                    </div>
+                </div>
+                
+                <div class="result-group">
+                    <label>解密结果:</label>
+                    <textarea id="rsa-decrypted" readonly></textarea>
+                </div>
+            </section>
+            
+            <!-- HMAC认证标签页 -->
+            <section class="tab-content" id="hmac-tab">
+                <div class="input-group">
+                    <label for="hmac-data">输入数据:</label>
+                    <textarea id="hmac-data" placeholder="请输入要认证的数据..."></textarea>
+                </div>
+                
+                <div class="input-group">
+                    <label for="hmac-value">HMAC值 (验证时使用):</label>
+                    <input type="text" id="hmac-value" placeholder="输入HMAC值进行验证">
+                </div>
+                
+                <div class="button-group">
+                    <button class="encrypt-btn" id="hmac-compute-btn">计算HMAC</button>
+                    <button class="decrypt-btn" id="hmac-verify-btn">验证HMAC</button>
+                </div>
+                
+                <div class="result-group">
+                    <label>计算结果:</label>
+                    <textarea id="hmac-result" readonly></textarea>
+                </div>
+                
+                <div class="result-group">
+                    <label>验证结果:</label>
+                    <textarea id="hmac-verification" readonly></textarea>
+                </div>
+            </section>
+            
+            <!-- 安全配置标签页 -->
+            <section class="tab-content" id="config-tab">
+                <div class="input-group">
+                    <label for="config-data">配置数据 (JSON格式):</label>
+                    <textarea id="config-data" placeholder='{"api_key": "your_key", "secret": "your_secret"}'></textarea>
+                </div>
+                
+                <div class="input-group">
+                    <label for="config-password">主密码:</label>
+                    <input type="password" id="config-password" placeholder="输入主密码">
+                </div>
+                
+                <div class="button-group">
+                    <button class="encrypt-btn" id="config-encrypt-btn">加密配置</button>
+                    <button class="decrypt-btn" id="config-decrypt-btn">解密配置</button>
+                </div>
+                
+                <div class="result-group">
+                    <label>加密结果:</label>
+                    <textarea id="config-encrypted" readonly></textarea>
+                </div>
+                
+                <div class="input-group">
+                    <label for="config-encrypted-input">输入加密配置 (解密时使用):</label>
+                    <textarea id="config-encrypted-input" placeholder="粘贴加密的配置数据..."></textarea>
+                </div>
+                
+                <div class="result-group">
+                    <label>解密结果:</label>
+                    <textarea id="config-decrypted" readonly></textarea>
+                </div>
+            </section>
+        </main>
+        
+        <footer>
+            <p>混合加解密系统 © 2026 - 集成AES、RSA、ECC、HMAC等多种密码学算法</p>
+        </footer>
+    </div>
+    
+    <script src="crypto_ui.js"></script>
+</body>
+</html>

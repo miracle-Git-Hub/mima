@@ -1,0 +1,5 @@
+# requirements.txt - 混合加解密系统Python依赖
+
+Flask==2.3.3
+Flask-CORS==4.0.0
+pycryptodome==3.18.0

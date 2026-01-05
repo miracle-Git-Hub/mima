@@ -1,0 +1,37 @@
+graph TB
+    A[混合加密开始<br/>输入明文P] --> B[生成随机AES会话密钥K_aes<br/>256位随机数生成器]
+
+    B --> C["AES-GCM加密明文<br/>密文C_aes = AES_Enc[K_aes, P]<br/>认证标签T = GCM_Auth[K_aes, P]"]
+    C --> D["使用接收方RSA公钥加密AES密钥<br/>K_encrypted = RSA_Enc[K_rsa_public, K_aes]"]
+
+    D --> E["组合认证数据<br/>Data = K_encrypted CONCAT C_aes"]
+    E --> F["计算HMAC-SHA256<br/>HMAC = HMAC[K_hmac, Data]"]
+
+    F --> G["输出完整加密包<br/>[K_encrypted, C_aes, T, HMAC]"]
+
+    G --> H["--- 解密过程 ---"]
+    H --> I["接收方收到加密包<br/>[K_encrypted, C_aes, T, HMAC]"]
+
+    I --> J["验证HMAC完整性<br/>HMAC_verify[K_hmac, K_encrypted CONCAT C_aes, HMAC]"]
+    J --> K{HMAC验证通过?}
+    K -->|否| L[抛出错误<br/>数据可能被篡改]
+    K -->|是| M["RSA解密AES密钥<br/>K_aes = RSA_Dec[K_rsa_private, K_encrypted]"]
+
+    M --> N["AES-GCM解密并验证<br/>P = AES_Dec[K_aes, C_aes, T]"]
+    N --> O[输出解密明文P]
+
+    P["安全密钥交换<br/>ECDH实现前向保密"] --> Q["双方生成临时ECC密钥对<br/>[da, QA], [db, QB]"]
+    Q --> R["执行ECDH密钥交换<br/>S = da × QB = db × QA"]
+    R --> S["使用KDF从共享密钥派生AES密钥<br/>K_aes = KDF[S]"]
+    S --> T[使用派生密钥进行AES加密<br/>后续通信使用此密钥]
+
+    U[算法安全特性] --> V[AES-GCM: 机密性+完整性<br/>计数器模式+GMAC认证]
+    U --> W[RSA-OAEP: 语义安全<br/>最优非对称加密填充]
+    U --> X[HMAC-SHA256: 数据完整性<br/>抗长度扩展攻击]
+    U --> Y[ECDH: 前向保密<br/>每次会话使用不同密钥]
+
+    style A fill:#e1f5fe
+    style G fill:#e8f5e8
+    style O fill:#f1f8e9
+    style L fill:#ffebee
+    style U fill:#f3e5f5
